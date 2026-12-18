@@ -81,7 +81,7 @@ function finishStudy(later) {
   const cr = ST ? ST.roundCredits() : 0, wait = later ? Math.max(1, Math.ceil((later.due - Date.now()) / 6e4)) : 0;
   $("#study").innerHTML = `<div class="st-body"><div class="card stripe done-c"><div class="hero-top"><span class="face">${ST ? ST.avatar() : ""}</span><div><h2 style="font-size:27px">${s.done ? "Ka pai!" : "All caught up"}</h2><p class="mute">${s.done ? plural(s.done, "answer") + " in " + (Date.now() - s.start < 6e4 ? "under a minute" : plural(Math.round((Date.now() - s.start) / 6e4), "minute")) + "." : "Nothing left to do here today."}</p></div></div>
    ${s.done ? `<div class="tiles"><div><b>${Math.round(s.right / s.done * 100)}%</b><span>right</span></div><div><b>${dayRec(t).n}</b><span>of ${SET.goal} today</span></div><div><b>${streak()}</b><span>day streak</span></div></div>` : ""}
-   ${cr ? `<div class="cred">${COIN}<span>+${cr} credits</span><button type="button" class="btn sm" data-act="station">Your station</button></div>` : ""}
+   ${cr ? `<div class="cred">${COIN}<span>+${cr} credits</span><button type="button" class="btn sm" data-act="station">${stName()}</button></div>` : ""}
    ${later ? `<p>Cards you're still learning come back in about ${plural(wait, "minute")}.</p>` : `<p class="mute">${nextDueText(s.scope)}</p>`}
    <div class="lv"><span class="art">${LEVEL_ART[lv.lv]}</span><span class="mid"><b>${LEVELS[lv.lv].name}</b>${meter(lv.have, lv.need)}<span class="fine">${lv.txt}</span></span></div>
    <button type="button" class="btn main big" data-act="end-study">Done</button>${p.leftNew ? `<button type="button" class="btn wide" data-act="more-new" data-scope="${s.scope}">Learn 5 more new cards</button>` : ""}<button type="button" class="btn wide" data-act="to-practise">Practise or play</button></div></div>`;
@@ -129,13 +129,15 @@ function pool(k) {
     const n = N.get(c.note), s = sides(c, n), it = { id: c.id, q: s.q, a: s.a, qt: s.qt, at: s.at, whole: s.whole, pic: s.pic };
     if (n.type === "reversed" && c.ord === 1 && k !== "flash") return;
     if (m.opts.includes("dir") && PR.dir === "aq" && !s.whole) { const f = n.f; Object.assign(it, n.type === "reversed" && c.ord === 1 ? { q: f.front, a: f.back } : { q: f.back, a: f.front }); it.qt = textOf(it.q); it.at = textOf(it.a); }
+    if (m.text && !it.whole && !it.at && it.qt && picOf(it.a)) { const f = n.f, bk = textOf(f.back) === "" && picOf(f.back) ? f.back : it.a; Object.assign(it, { q: bk, a: it.q, qt: textOf(bk), at: it.qt }); }
     if (m.word) { if (!it.whole && !wordOk(it.at) && wordOk(it.qt)) Object.assign(it, { q: it.a, qt: it.at, at: it.qt }); if (!wordOk(it.at)) return; }
-    if (k === "match" && (!it.qt || it.whole && it.pic)) return;
+    if (k === "match" && (!it.qt && !picOf(it.q) || it.whole && it.pic)) return;
     if (m.text && !it.at) return; if (m.short && it.at.length > m.short) return;
-    const key = norm(it.qt) + "|" + norm(it.at) + (it.pic ? it.id : ""); if (seen.has(key)) return; seen.add(key); out.push(it);
+    const key = norm(it.qt) + picOf(it.q) + "|" + norm(it.at) + (it.pic ? it.id : ""); if (seen.has(key)) return; seen.add(key); out.push(it);
   });
   return out;
 }
+const picOf = h => (/<img data-m="[a-z0-9]+"[^>]*>/.exec(h || "") || [""])[0];
 const wordOk = t => t.length <= 34 && (t.match(/[a-zāēīōū]/gi) || []).length >= 3 && t.split(/\s+/).every(w => w.length <= 18) && !/[^\p{L}\p{N}\s'’()\-–,.\/₀-₉%+°]/u.test(t);
 let prK = "";
 function modeSheet(k) {
@@ -214,10 +216,10 @@ ACT["g-missed"] = () => { const k = G.k === "clock" || G.k === "hot" ? "flash" :
 
 /* Match up */
 function gMatch() {
-  const its = [], used = new Set(); for (const x of shuffle(G.all)) { const a = norm(x.at), q = norm(x.qt); if (used.has(a) || used.has(q)) continue; used.add(a); used.add(q); its.push(x); if (its.length === 6) break; }
+  const its = [], used = new Set(); for (const x of shuffle(G.all)) { const a = norm(x.at), q = norm(x.qt) + picOf(x.q); if (used.has(a) || used.has(q)) continue; used.add(a); used.add(q); its.push(x); if (its.length === 6) break; }
   if (its.length < 3) { stopGame(); return toast("Those cards are too alike to match up."); }
   G.pairs = its; G.L = shuffle(its.map((_, i) => i)); G.R = shuffle(its.map((_, i) => i)); G.got = new Set(); G.sel = null; G.slips = 0; G.t0 = Date.now(); G.over = false;
-  gSet(gTop(`<span class="grow"></span><b class="big-n" id="mT" role="timer">0.0</b>`), `<div class="g-col"><div class="mt">${its.map((_, r) => `<button type="button" data-act="m-tap" data-s="L" data-i="${G.L[r]}"><span class="clip">${esc(its[G.L[r]].qt)}</span></button><button type="button" data-act="m-tap" data-s="R" data-i="${G.R[r]}"><span class="clip">${esc(its[G.R[r]].at)}</span></button>`).join("")}</div></div>`);
+  gSet(gTop(`<span class="grow"></span><b class="big-n" id="mT" role="timer">0.0</b>`), `<div class="g-col"><div class="mt">${its.map((_, r) => `<button type="button" data-act="m-tap" data-s="L" data-i="${G.L[r]}">${picOf(its[G.L[r]].q)}${its[G.L[r]].qt ? `<span class="clip">${esc(its[G.L[r]].qt)}</span>` : ""}</button><button type="button" data-act="m-tap" data-s="R" data-i="${G.R[r]}"><span class="clip">${esc(its[G.R[r]].at)}</span></button>`).join("")}</div></div>`);
   clearInterval(G.tm); G.tm = setInterval(() => { const e = $("#mT"); if (e) e.textContent = ((Date.now() - G.t0) / 1000).toFixed(1); }, 100);
 }
 ACT["m-tap"] = b => {
@@ -241,7 +243,7 @@ function gClockEnd() { clearInterval(G.tm); clearTimeout(G.to); if (!G.tot) retu
 /* Hot seat */
 function gHotStart() { gSet(gTop(""), `<div class="card stripe done-c"><h2>Ready?</h2><p>Hand the phone to your friend, or hold it facing them. They describe the answer without saying it.</p><button type="button" class="btn main big" data-act="hot-go">Start</button></div>`); }
 ACT["hot-go"] = () => { G.bag = shuffle(G.all); G.got = []; G.pass = []; G.end = Date.now() + PR.len * 1000; gHotQ(); G.tm = setInterval(() => { const l = Math.max(0, Math.ceil((G.end - Date.now()) / 1000)), e = $("#hT"); if (e) e.textContent = l; if (l <= 0) gHotEnd(); }, 200); };
-function gHotQ() { if (!G.bag.length) return gHotEnd(); const it = G.cur = G.bag.pop(); $("#game").innerHTML = gTop(`<span class="grow"><b class="big-n" id="hT" role="timer">${Math.max(0, Math.ceil((G.end - Date.now()) / 1000))}</b></span><b>${G.got.length} got</b>`) + `<div class="hot"><div class="w"><b>${esc(it.at)}</b><p>${esc(it.qt.slice(0, 260))}</p></div><div class="btns eq"><button type="button" class="btn" data-act="hot-n" data-g="0">Pass</button><button type="button" class="btn main" data-act="hot-n" data-g="1">Got it</button></div></div>`; }
+function gHotQ() { if (!G.bag.length) return gHotEnd(); const it = G.cur = G.bag.pop(); $("#game").innerHTML = gTop(`<span class="grow"><b class="big-n" id="hT" role="timer">${Math.max(0, Math.ceil((G.end - Date.now()) / 1000))}</b></span><b>${G.got.length} got</b>`) + `<div class="hot"><div class="w"><b>${esc(it.at)}</b>${it.pic ? it.a : picOf(it.q) ? `<div class="pic">${it.q}</div>` : `<p>${esc(it.qt.slice(0, 260))}</p>`}</div><div class="btns eq"><button type="button" class="btn" data-act="hot-n" data-g="0">Pass</button><button type="button" class="btn main" data-act="hot-n" data-g="1">Got it</button></div></div>`; hydrate($("#game")); }
 ACT["hot-n"] = b => { if (b.dataset.g === "1") { G.got.push(G.cur); earn(PAY.game); } else { G.pass.push(G.cur); G.miss.push(G.cur); } gHotQ(); };
 function gHotEnd() { clearInterval(G.tm); if (!G.got || !(G.got.length + G.pass.length)) return ACT["game-x"](); const r = best("hot", G.got.length); gDone(G.got.length, G.got.length + G.pass.length, "guessed", `<p class="${r.is ? "" : "mute"}">${r.is ? "<b>That's a new best.</b>" : "Your best is " + (r.b || 0) + "."}</p>`); }
 

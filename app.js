@@ -87,7 +87,7 @@ function nextDueText(scope) {
 function paintHome() {
   $("#optBtn").innerHTML = ICO.opts; $("#helpBtn").innerHTML = ICO.help; paintMusicBtn();
   const p = pile("all"), t = dayNum(), rec = dayRec(t), st = streak(), nm = esc(SET.name.trim()), has = C.size > 0;
-  const bubble = `<div class="hero-top"><button type="button" class="face" data-act="station" aria-label="Open your station">${ST ? ST.avatar() : ""}</button><div class="bubble"><b>Kia ora${nm ? ", " + nm : ""}!</b><span>${has ? "Welcome back. Happy studying." : "Nau mai, haere mai."}</span></div></div>`;
+  const bubble = `<div class="hero-top"><button type="button" class="face" data-act="station" aria-label="Open ${stName().toLowerCase()}">${ST ? ST.avatar() : ""}</button><div class="bubble"><b>Kia ora${nm ? ", " + nm : ""}!</b><span>${has ? "Welcome back. Happy studying." : "Nau mai, haere mai."}</span></div></div>`;
   $("#hHero").innerHTML = !has ? `<div class="card stripe">${bubble}<p class="due">Make your first flash cards</p>
     <div class="start"><button type="button" data-go="add" style="--c:var(--rb-blue)"><span class="ic">${ICO.plus}</span><span><b>Make a card</b><small>Text, pictures, your own voice, gaps or labels</small></span></button>
     <button type="button" data-act="paste-text" style="--c:var(--rb-green)"><span class="ic">${ICO.paste}</span><span><b>Paste a list</b><small>From your notes, Excel or Quizlet</small></span></button>
@@ -238,6 +238,7 @@ function levelsSheet() {
 /* ---------- settings and help ---------- */
 function optionsSheet() {
   openSheet("Settings", `<label class="lab">Your first name<input class="field" data-set="name" maxlength="24" value="${esc(SET.name)}" autocomplete="given-name"></label>
+   ${ST ? `<fieldset><legend>Your course</legend>${seg("role.x", ST.role(), [["para", "Paramedicine"], ["periop", "Perioperative"]])}<p class="fine" style="margin-top:5px">Sets your character, and gives you a station or a theatre.</p></fieldset>` : ""}
    <label class="lab">Daily goal<select class="field" data-set="goal">${[5, 10, 20, 30, 50, 100].map(n => `<option ${n === +SET.goal ? "selected" : ""} value="${n}">${n} cards</option>`).join("")}</select></label>
    <fieldset><legend>Answer buttons</legend>${seg("set.two", SET.two, [["false", "Again, Hard, Good, Easy"], ["true", "Still learning, Got it"]])}</fieldset>
    ${tog("set.cheer", SET.cheer, "Ka pai! call-outs")}${tog("set.autoPlay", SET.autoPlay, "Play recordings by themselves")}${tog("set.voice", SET.voice, "Listen button", "Reads cards out with the phone's voice. It gets some medical words wrong, so record your own for those.")}
@@ -279,12 +280,13 @@ const PAY = { good: 2, hard: 1, due: 1, make: 1, makeCap: 20, goal: 20, level: 7
 const STREAK_PAY = [[3, 30], [7, 60], [14, 100], [30, 150], [60, 200], [100, 300]];
 const earn = (n, why) => { if (ST && n > 0) ST.earn(n, why); };
 function earnMaking(n) { const t = dayNum(); if (MISC.made.day !== t) MISC.made = { day: t, n: 0 }; const k = Math.min(n, PAY.makeCap - MISC.made.n); if (k > 0) { MISC.made.n += k; earn(k * PAY.make); } saveMisc(); }
+const stName = () => ST && ST.role() === "periop" ? "Your theatre" : "Your station";
 let freezeNote = "";
 function startStation() {
   if (!ST) return;
   ST.init({
-    appId: "cards", title: "Your station", streakFreeze: true, name: () => SET.name.trim(), streak, backPay: () => 0,
-    howText: "You earn credits as you study: 2 for each card you get right, 1 if it was hard, and 1 extra when a review was due. Making cards pays 1 each, up to 20 a day. There are bonuses for your daily goal (20), streaks (30 to 300 on day 3, 7, 14, 30, 60 and 100) and level ups (75). Quizzes and games pay too.",
+    appId: "cards", title: "Your station", periopTitle: "Your theatre", roles: true, streakFreeze: true, name: () => SET.name.trim(), streak, backPay: () => 0,
+    howText: "Paramedic and periop each keep their own outfit, and your credits and gear work in both. You earn credits as you study: 2 for each card you get right, 1 if it was hard, and 1 extra when a review was due. Making cards pays 1 each, up to 20 a day. There are bonuses for your daily goal (20), streaks (30 to 300 on day 3, 7, 14, 30, 60 and 100) and level ups (75). Quizzes and games pay too.",
     badgeHow: { badge_first: "Finish your first review.", badge_ten: "Finish 10 reviews.", badge_weak: "Get a card right on a later day, after forgetting it.", badge_all: "Make 100 cards of your own." }
   });
   ST.mountHome("#stationSlot");
@@ -354,6 +356,7 @@ document.addEventListener("click", e => {
 function setKey(k, v) {
   const [a, b] = k.split(".");
   if (a === "set") { SET[b] = v; saveSet(); applyLook(); }
+  else if (a === "role") { if (ST) ST.setRole(v); }
   else if (a === "opt") { const x = JSON.parse($("#sheet").dataset.opts); x[b] = v; $("#sheet").dataset.opts = JSON.stringify(x); }
   else if (a === "pr") { PR[b] = v; paintPrNote(); }
   else if (a === "ed") edKey(b, v);
