@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Flash Cards</title>
+<meta name="claude:search" content="A flashcard app where students make their own cards and review them with spaced repetition. Card types include front and back, fill the gap, type the answer and label a picture. It has decks, tags, quizzes, games, streaks, levels, statistics, sharing by link or file, and file import and export. Bright rainbow background with white cards.">
+<meta name="description" content="Make your own flash cards and remember them with spaced repetition.">
+<meta name="theme-color" content="#f5f4fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14121d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Flash Cards">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <header class="top">
+      <h1>My Flash Cards</h1>
+      <button type="button" class="icon-btn" id="musicBtn" data-act="music"></button>
+      <button type="button" class="icon-btn" data-act="help" aria-label="How it works" id="helpBtn"></button>
+      <button type="button" class="icon-btn" data-act="options" aria-label="Settings" id="optBtn"></button>
+    </header>
+    <div id="hNote"></div>
+    <div id="hHero"></div>
+    <div id="hDecks"></div>
+    <div id="stationSlot"></div>
+    <div id="hRest"></div>
+  </section>
+  <section id="view" hidden></section>
+</main>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<section id="study" class="study" hidden></section>
+<section id="game" class="study" hidden></section>
+<div class="shade" id="shade" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>
+<div class="kapai" id="kapai" aria-hidden="true"><span class="kp-art"><span class="kp-av" id="kpAv"></span></span><span class="kp-words"><span id="kpText">Ka pai!</span><span class="kp-sub" id="kpSub" hidden></span></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="lobby" src="lobby.mp3" loop preload="none"></audio>
+<noscript>This app needs JavaScript turned on.</noscript>
+<script src="station-kit.js"></script>
+<script src="libs.js"></script>
+<script src="art.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="make.js"></script>
+<script src="play.js"></script>
+<script src="share.js"></script>
+<script>boot();</script>
+</body>
+</html>
